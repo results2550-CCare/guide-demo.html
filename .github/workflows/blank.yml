@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Guide Demo</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel: rgba(15,17,23,0.78);
+      --panel2: rgba(255,255,255,0.06);
+      --text:#e9eef7;
+      --muted: rgba(233,238,247,0.72);
+      --accent: rgba(255,165,0,0.95);
+      --accent2: rgba(255,165,0,0.22);
+      --good: rgba(60,210,120,0.9);
+      --bad: rgba(255,90,90,0.95);
+      --shadow: rgba(0,0,0,0.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(80,140,255,0.15), transparent 55%),
+                  radial-gradient(900px 600px at 80% 30%, rgba(255,165,0,0.10), transparent 55%),
+                  radial-gradient(900px 900px at 40% 90%, rgba(60,210,120,0.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(10,12,16,0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px;
+      max-width: 1100px; margin:0 auto;
+      gap:10px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:700; letter-spacing:0.3px;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(255,165,0,0.85), rgba(80,140,255,0.65));
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .navlinks{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
+    .navlinks a{
+      color: var(--muted);
+      text-decoration:none;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+    }
+    .navlinks a:hover{ color: var(--text); border-color: rgba(255,255,255,0.16); }
+    main{max-width:1100px; margin:0 auto; padding: 18px 16px 120px;}
+    .hero{
+      display:grid; grid-template-columns: 1.15fr 0.85fr;
+      gap:16px; align-items:stretch;
+      margin-top: 12px;
+    }
+    .card{
+      border: 1px solid rgba(255,255,255,0.10);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.35);
+      overflow:hidden;
+    }
+    .card .inner{ padding: 18px; }
+    h1{ margin: 0 0 10px; font-size: 28px; line-height:1.15; }
+    p{ margin: 0 0 10px; color: var(--muted); }
+    .pillrow{display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dot{width:8px; height:8px; border-radius:99px; background: rgba(255,255,255,0.35);}
+    .dot.on{background: var(--good);}
+    .dot.off{background: rgba(255,255,255,0.25);}
+    .panel{
+      padding: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .btn{
+      appearance:none; border:none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 650;
+      cursor:pointer;
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn:hover{ background: rgba(255,255,255,0.11); }
+    .btn.primary{
+      background: rgba(255,165,0,0.18);
+      border-color: rgba(255,165,0,0.35);
+    }
+    .btn.primary:hover{ background: rgba(255,165,0,0.23); }
+    .btn.danger{
+      background: rgba(255,90,90,0.12);
+      border-color: rgba(255,90,90,0.28);
+    }
+    .toggle{
+      display:flex; align-items:center; gap:8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      font-size: 13px;
+      color: var(--muted);
+      user-select:none;
+      cursor:pointer;
+    }
+    .toggle .tDot{ width:10px; height:10px; border-radius:99px; background: rgba(255,255,255,0.28); }
+    .toggle.on{ color: var(--text); border-color: rgba(255,165,0,0.28); }
+    .toggle.on .tDot{ background: var(--accent); box-shadow: 0 0 0 6px rgba(255,165,0,0.10); }
+    .chatbox{
+      display:flex; flex-direction:column; gap:10px;
+      height: 340px;
+    }
+    .log{
+      flex:1;
+      overflow:auto;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .bubble{
+      max-width: 92%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin: 8px 0;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.you{ margin-left:auto; background: rgba(80,140,255,0.10); border-color: rgba(80,140,255,0.20); }
+    .bubble.ai{ margin-right:auto; background: rgba(255,165,0,0.08); border-color: rgba(255,165,0,0.18); }
+    .composer{ display:flex; gap:10px; }
+    input[type="text"]{
+      flex:1;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      outline:none;
+    }
+    input[type="text"]::placeholder{ color: rgba(233,238,247,0.45); }
+    section{
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.03);
+    }
+    section h2{ margin:0 0 10px; }
+    section .grid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+    .tile{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      padding: 14px;
+      min-height: 86px;
+    }
+    .tile b{ display:block; margin-bottom:6px; }
+    .hl{
+      outline: 3px solid rgba(255,165,0,0.75);
+      box-shadow: 0 0 0 10px rgba(255,165,0,0.10);
+      transition: outline 220ms ease, box-shadow 220ms ease;
+    }
+    @media (max-width: 900px){
+      .hero{grid-template-columns: 1fr;}
+      section .grid{ grid-template-columns: 1fr; }
+    }
+
+    /* --------- The Guide (calm host) --------- */
+    #guide{
+      position: fixed;
+      left: 24px;
+      top: 70%;
+      transform: translateY(-50%);
+      width: 56px; height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,165,0,0.95), rgba(80,140,255,0.70));
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      z-index: 9999;
+      display:flex; align-items:center; justify-content:center;
+      border: 1px solid rgba(255,255,255,0.20);
+      cursor: pointer;
+      user-select:none;
+      transition: transform 1200ms cubic-bezier(.2,.8,.2,1), left 1200ms cubic-bezier(.2,.8,.2,1), top 1200ms cubic-bezier(.2,.8,.2,1), opacity 350ms ease;
+      opacity: 0.0;
+      pointer-events:none;
+    }
+    #guide.on{ opacity: 1.0; pointer-events:auto; }
+    #guideFace{
+      width: 30px; height: 30px; border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      display:flex; align-items:center; justify-content:center;
+      position: relative;
+    }
+    .eye{
+      width: 6px; height: 6px; border-radius: 99px;
+      background: rgba(255,255,255,0.85);
+      position:absolute; top: 9px;
+    }
+    .eye.left{ left: 7px; }
+    .eye.right{ right: 7px; }
+    .mouth{
+      position:absolute; bottom: 8px; left: 50%;
+      transform: translateX(-50%);
+      width: 14px; height: 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.75);
+      opacity: 0.85;
+    }
+    #guideBubble{
+      position: fixed;
+      z-index: 9999;
+      max-width: min(420px, calc(100vw - 40px));
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(15,17,23,0.88);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.40);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.35;
+      opacity: 0.0;
+      transform: translateY(8px);
+      transition: opacity 240ms ease, transform 240ms ease;
+      pointer-events:none;
+    }
+    #guideBubble.on{ opacity:1.0; transform: translateY(0); }
+    #guideBubble .sub{ color: var(--muted); font-size: 12px; margin-top: 6px; }
+    #guidePointer{
+      position: fixed;
+      z-index: 9998;
+      width: 10px; height: 10px;
+      border-radius: 99px;
+      background: rgba(255,165,0,0.95);
+      box-shadow: 0 0 0 10px rgba(255,165,0,0.10);
+      opacity: 0.0;
+      transition: opacity 240ms ease, left 1200ms cubic-bezier(.2,.8,.2,1), top 1200ms cubic-bezier(.2,.8,.2,1);
+      pointer-events:none;
+    }
+    #guidePointer.on{ opacity:1.0; }
+
+    /* subtle status chip */
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .chip .sDot{
+      width:9px; height:9px; border-radius:99px;
+      background: rgba(255,255,255,0.25);
+    }
+    .chip.ok .sDot{ background: var(--good); }
+    .chip.warn .sDot{ background: rgba(255,165,0,0.95); }
+    .chip.bad .sDot{ background: var(--bad); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          Customer Care AI
+          <div style="font-size:12px;color:var(--muted);font-weight:600;">Guide demo (inactivity start • calm host)</div>
+        </div>
+      </div>
+      <div class="navlinks">
+        <a href="#hero">Home</a>
+        <a href="#products">Products</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="hero" class="hero">
+      <div class="card">
+        <div class="inner">
+          <h1>Hands-free customer interaction, without hunting for a keyboard.</h1>
+          <p>This page demonstrates a calm “host” guide: it speaks once, waits, and only nudges once if nobody answers. Voice output and hands-free listening are optional and controllable.</p>
+          <div class="pillrow">
+            <span class="pill"><span class="dot on" id="dotTts"></span> Voice output (TTS)</span>
+            <span class="pill"><span class="dot off" id="dotSr"></span> Mic listening</span>
+            <span class="pill"><span class="dot off" id="dotHf"></span> Hands-free mode</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <div class="toggle" id="tglTts"><span class="tDot"></span> Voice Out</div>
+            <div class="toggle" id="tglMic"><span class="tDot"></span> Mic</div>
+            <div class="toggle" id="tglHf"><span class="tDot"></span> Hands-free</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <span class="chip warn" id="chipStatus"><span class="sDot"></span><span id="statusTxt">Idle • will start after 8s inactivity</span></span>
+            <button class="btn primary" id="btnStart">Start Guide</button>
+            <button class="btn danger" id="btnStop">Pause</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="inner">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="font-weight:800;">Assistant Demo</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:650;">Backend: <b>/api/chat</b></div>
+          </div>
+          <div class="chatbox" style="margin-top:12px;">
+            <div class="log" id="log"></div>
+            <div class="composer">
+              <input id="txt" type="text" placeholder="Type your question…" />
+              <button class="btn" id="btnSend">Send</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.35;">
+              Tip: Mic works best in Chrome/Edge over HTTPS. If speech doesn’t play, ensure the device isn’t muted and TTS is ON.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="products">
+      <h2>Products</h2>
+      <p>Example section tiles. The guide can highlight these and narrate.</p>
+      <div class="grid">
+        <div class="tile" id="tile1"><b>AI Reception</b><span style="color:var(--muted)">Greets, triages, books.</span></div>
+        <div class="tile" id="tile2"><b>Support Agent</b><span style="color:var(--muted)">Resolves FAQs and escalates.</span></div>
+        <div class="tile" id="tile3"><b>Sales Concierge</b><span style="color:var(--muted)">Guides product selection.</span></div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <p>Placeholder pricing copy. Keep it simple for a demo.</p>
+      <div class="grid">
+        <div class="tile"><b>Starter</b><span style="color:var(--muted)">Single site demo.</span></div>
+        <div class="tile"><b>Business</b><span style="color:var(--muted)">Multi-department scripts.</span></div>
+        <div class="tile"><b>Enterprise</b><span style="color:var(--muted)">Security + integrations.</span></div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>“Call to action” area the guide can point to.</p>
+      <div class="tile" id="contactTile">
+        <b>Request a demo</b>
+        <span style="color:var(--muted)">Email: demo@yourdomain.com • Phone: 04xx xxx xxx</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Guide elements -->
+  <div id="guide" title="AI Guide (tap)">
+    <div id="guideFace">
+      <span class="eye left"></span>
+      <span class="eye right"></span>
+      <span class="mouth"></span>
+    </div>
+  </div>
+  <div id="guideBubble"></div>
+  <div id="guidePointer"></div>
+
+  <script>
+    /* -----------------------------
+       Config
+    ----------------------------- */
+    const SITE_CONFIG = {
+      apiEndpoint: "/api/chat",
+      inactivityStartMs: 8000,     // C option: start after 8 seconds inactivity
+      nudgeAfterMs: 12000,         // one gentle nudge if no input after start
+      maxNudges: 1,                // no looping
+      voiceOutDefault: true,
+      micDefault: false,
+      handsFreeDefault: false,
+      guideGreeting: "G’day. I can demonstrate hands-free customer care. If you’d like, ask a question out loud, or type one here.",
+      guideNudge: "It doesn’t seem like anyone’s there. I’m here when you need me — just speak or type a question.",
+      calmPhrases: {
+        products: "Here are a few example product modules — reception, support, and sales.",
+        pricing: "This is where pricing tiers would live. For a demo, keep it clean and simple.",
+        contact: "And here’s the demo call-to-action — your contact or booking flow."
+      }
+    };
+
+    /* -----------------------------
+       Helpers
+    ----------------------------- */
+    const $ = (id) => document.getElementById(id);
+    const logEl = $("log");
+    const txtEl = $("txt");
+    const btnSend = $("btnSend");
+
+    const tglTts = $("tglTts");
+    const tglMic = $("tglMic");
+    const tglHf  = $("tglHf");
+
+    const dotTts = $("dotTts");
+    const dotSr  = $("dotSr");
+    const dotHf  = $("dotHf");
+
+    const chipStatus = $("chipStatus");
+    const statusTxt = $("statusTxt");
+
+    const btnStart = $("btnStart");
+    const btnStop = $("btnStop");
+
+    const guide = $("guide");
+    const guideBubble = $("guideBubble");
+    const guidePointer = $("guidePointer");
+
+    let voiceOutEnabled = !!SITE_CONFIG.voiceOutDefault;
+    let micEnabled = !!SITE_CONFIG.micDefault;
+    let handsFree = !!SITE_CONFIG.handsFreeDefault;
+
+    let paused = false;
+    let started = false;
+    let nudgesUsed = 0;
+
+    let inactivityTimer = null;
+    let nudgeTimer = null;
+
+    function setStatus(kind, text){
+      chipStatus.classList.remove("ok","warn","bad");
+      chipStatus.classList.add(kind);
+      statusTxt.textContent = text;
+    }
+
+    function setToggle(el, on){
+      if(on) el.classList.add("on");
+      else el.classList.remove("on");
+    }
+    function syncDots(){
+      dotTts.className = "dot " + (voiceOutEnabled ? "on" : "off");
+      dotSr.className  = "dot " + (micEnabled ? "on" : "off");
+      dotHf.className  = "dot " + (handsFree ? "on" : "off");
+      setToggle(tglTts, voiceOutEnabled);
+      setToggle(tglMic, micEnabled);
+      setToggle(tglHf, handsFree);
+    }
+
+    function addBubble(who, text){
+      const b = document.createElement("div");
+      b.className = "bubble " + (who === "You" ? "you" : "ai");
+      b.textContent = text;
+      logEl.appendChild(b);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    /* -----------------------------
+       Voice output (SpeechSynthesis)
+    ----------------------------- */
+    function speak(text, onEnd){
+      if(!voiceOutEnabled){ if(onEnd) onEnd(); return null; }
+      if(!("speechSynthesis" in window)){ if(onEnd) onEnd(); return null; }
+      try{
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.0;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+        u.onend = () => { if(onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+        return u;
+      }catch(e){
+        if(onEnd) onEnd();
+        return null;
+      }
+    }
+
+    /* -----------------------------
+       Mic input (SpeechRecognition)
+    ----------------------------- */
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let recognizing = false;
+
+    function ensureRecognition(){
+      if(!SR) return null;
+      if(recognition) return recognition;
+      recognition = new SR();
+      recognition.lang = "en-US";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        recognizing = true;
+        setStatus("ok", "Listening…");
+      };
+      recognition.onend = () => {
+        recognizing = false;
+        if(!paused && micEnabled){
+          setStatus("warn", "Idle • waiting");
+        }else{
+          setStatus("warn", "Paused");
+        }
+      };
+      recognition.onerror = () => {
+        recognizing = false;
+        setStatus("bad", "Mic error • check permissions");
+      };
+      recognition.onresult = (ev) => {
+        const t = ev.results?.[0]?.[0]?.transcript?.trim();
+        if(t){
+          userActivity();
+          sendMessage(t, true);
+        }
+      };
+      return recognition;
+    }
+
+    function tryStartListening(){
+      if(paused) return;
+      if(!micEnabled) return;
+      const r = ensureRecognition();
+      if(!r){
+        setStatus("bad", "SpeechRecognition not supported");
+        return;
+      }
+      if(recognizing) return;
+      try{ r.start(); }catch(e){}
+    }
+
+    function stopListening(){
+      try{ recognition && recognition.stop(); }catch(e){}
+      recognizing = false;
+    }
+
+    /* -----------------------------
+       Guide movement + highlighting (calm host)
+    ----------------------------- */
+    function showGuide(on){
+      if(on){
+        guide.classList.add("on");
+      }else{
+        guide.classList.remove("on");
+        guideBubble.classList.remove("on");
+        guidePointer.classList.remove("on");
+      }
+    }
+
+    function placeBubbleNear(x, y, text, sub){
+      guideBubble.innerHTML = "";
+      const main = document.createElement("div");
+      main.textContent = text;
+      guideBubble.appendChild(main);
+      if(sub){
+        const s = document.createElement("div");
+        s.className = "sub";
+        s.textContent = sub;
+        guideBubble.appendChild(s);
+      }
+      const pad = 14;
+      const bx = Math.min(Math.max(pad, x + 18), window.innerWidth - pad);
+      const by = Math.min(Math.max(pad, y - 10), window.innerHeight - pad);
+      guideBubble.style.left = bx + "px";
+      guideBubble.style.top  = by + "px";
+      guideBubble.classList.add("on");
+    }
+
+    function moveGuideToElement(el){
+      const r = el.getBoundingClientRect();
+      const gx = Math.max(18, Math.min(window.innerWidth - 74, r.left - 70));
+      const gy = Math.max(80, Math.min(window.innerHeight - 80, r.top + r.height/2));
+      guide.style.left = gx + "px";
+      guide.style.top  = gy + "px";
+    }
+
+    function pointToElement(el){
+      const r = el.getBoundingClientRect();
+      const px = r.left + Math.min(r.width * 0.85, r.width - 14);
+      const py = r.top  + Math.min(r.height * 0.45, r.height - 14);
+      guidePointer.style.left = px + "px";
+      guidePointer.style.top  = py + "px";
+      guidePointer.classList.add("on");
+    }
+
+    function clearHighlights(){
+      document.querySelectorAll(".hl").forEach(n => n.classList.remove("hl"));
+    }
+
+    async function guideStep(targetId, phrase){
+      const el = document.querySelector(targetId);
+      if(!el) return;
+
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      await sleep(650);
+
+      clearHighlights();
+      el.classList.add("hl");
+
+      moveGuideToElement(el);
+      pointToElement(el);
+
+      const r = el.getBoundingClientRect();
+      placeBubbleNear(r.left + 18, r.top - 10, phrase, "Tap the guide to continue, or ask a question.");
+
+      await sleep(850);
+
+      speak(phrase, () => {
+        if(handsFree && micEnabled && !paused){
+          tryStartListening();
+        }
+      });
+    }
+
+    function sleep(ms){ return new Promise(res => setTimeout(res, ms)); }
+
+    /* -----------------------------
+       Chat -> backend (/api/chat)
+    ----------------------------- */
+    async function sendMessage(message, fromMic){
+      if(paused) return;
+      addBubble("You", message);
+
+      setStatus("warn", "Thinking…");
+      const payload = {
+        message,
+        system: "You are a helpful, calm customer-care agent. Keep replies concise and practical.",
+        meta: { demo: true, source: fromMic ? "mic" : "text" }
+      };
+
+      let reply = "Sorry — server error.";
+      try{
+        const r = await fetch(SITE_CONFIG.apiEndpoint, {
+          method: "POST",
+          headers: { "Content-Type":"application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await r.json().catch(()=> ({}));
+        reply = (data.reply || data.message || reply).trim();
+        setStatus(r.ok ? "ok" : "bad", r.ok ? "Ready" : "Server error");
+      }catch(e){
+        setStatus("bad", "Network error");
+      }
+
+      addBubble("Agent", reply);
+
+      // Speak reply, then re-listen automatically (hands-free only)
+      speak(reply, () => {
+        if(handsFree && micEnabled && !paused){
+          tryStartListening();
+          armSilenceTimers(true);
+        }
+      });
+    }
+
+    /* -----------------------------
+       Inactivity start (C) + nudge logic (no looping)
+    ----------------------------- */
+    function clearTimers(){
+      if(inactivityTimer) clearTimeout(inactivityTimer);
+      if(nudgeTimer) clearTimeout(nudgeTimer);
+      inactivityTimer = null;
+      nudgeTimer = null;
+    }
+
+    function armSilenceTimers(fromSpeech){
+      if(paused) return;
+      clearTimers();
+
+      // Start after inactivity only if not started
+      if(!started){
+        inactivityTimer = setTimeout(() => {
+          if(paused) return;
+          startGuide("auto");
+        }, SITE_CONFIG.inactivityStartMs);
+        setStatus("warn", "Idle • will start after 8s inactivity");
+        return;
+      }
+
+      // After start, nudge once if user is silent
+      if(nudgesUsed < SITE_CONFIG.maxNudges){
+        nudgeTimer = setTimeout(() => {
+          if(paused) return;
+          if(nudgesUsed >= SITE_CONFIG.maxNudges) return;
+          nudgesUsed += 1;
+          setStatus("warn", "Idle • gentle nudge");
+          showGuide(true);
+          placeBubbleNear(40, 100, SITE_CONFIG.guideNudge, "No pressure. Voice and mic can be toggled anytime.");
+          speak(SITE_CONFIG.guideNudge, () => {
+            if(handsFree && micEnabled && !paused){
+              tryStartListening();
+            }
+          });
+        }, SITE_CONFIG.nudgeAfterMs);
+      }
+    }
+
+    function userActivity(){
+      if(paused) return;
+      armSilenceTimers(false);
+    }
+
+    /* -----------------------------
+       Start/Pause
+    ----------------------------- */
+    async function startGuide(mode){
+      if(paused) return;
+      started = true;
+      showGuide(true);
+      nudgesUsed = 0;
+
+      setStatus("ok", mode === "auto" ? "Guide started (inactivity)" : "Guide started");
+      placeBubbleNear(40, 100, SITE_CONFIG.guideGreeting, "Tap the guide for a tour. Or ask a question.");
+
+      speak(SITE_CONFIG.guideGreeting, () => {
+        if(handsFree && micEnabled && !paused){
+          tryStartListening();
+        }
+      });
+
+      // Calm “tour” steps only when user taps guide
+      // (keeps it enterprise-friendly: no autopilot looping)
+      armSilenceTimers(false);
+    }
+
+    function pauseAll(){
+      paused = true;
+      stopListening();
+      clearTimers();
+      try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+      setStatus("warn", "Paused");
+      guideBubble.classList.remove("on");
+      guidePointer.classList.remove("on");
+    }
+
+    function resumeAll(){
+      paused = false;
+      setStatus("warn", started ? "Idle • waiting" : "Idle • will start after 8s inactivity");
+      armSilenceTimers(false);
+    }
+
+    /* -----------------------------
+       UI Events
+    ----------------------------- */
+    btnSend.addEventListener("click", () => {
+      const m = (txtEl.value || "").trim();
+      if(!m) return;
+      txtEl.value = "";
+      userActivity();
+      sendMessage(m, false);
+    });
+    txtEl.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") btnSend.click();
+    });
+
+    btnStart.addEventListener("click", () => { userActivity(); startGuide("manual"); });
+    btnStop.addEventListener("click", () => { pauseAll(); });
+
+    tglTts.addEventListener("click", () => {
+      voiceOutEnabled = !voiceOutEnabled;
+      syncDots();
+      userActivity();
+      if(!voiceOutEnabled){
+        try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+      }
+    });
+
+    tglMic.addEventListener("click", () => {
+      micEnabled = !micEnabled;
+      syncDots();
+      userActivity();
+      if(micEnabled){
+        setStatus("warn", "Mic enabled • tap Hands-free to auto-listen");
+        // Don’t force start listening unless hands-free is on or user expects it
+        if(handsFree && !paused) tryStartListening();
+      }else{
+        stopListening();
+        setStatus("warn", "Mic off");
+      }
+    });
+
+    tglHf.addEventListener("click", () => {
+      handsFree = !handsFree;
+      syncDots();
+      userActivity();
+      if(handsFree && micEnabled && !paused){
+        tryStartListening();
+      }
+    });
+
+    // Guide tap = calm tour step (Products -> Pricing -> Contact), then idle
+    let tourStep = 0;
+    guide.addEventListener("click", async () => {
+      userActivity();
+      showGuide(true);
+
+      if(!started){
+        startGuide("manual");
+        return;
+      }
+
+      const steps = [
+        { id:"#products", phrase: SITE_CONFIG.calmPhrases.products },
+        { id:"#pricing",  phrase: SITE_CONFIG.calmPhrases.pricing  },
+        { id:"#contact",  phrase: SITE_CONFIG.calmPhrases.contact  }
+      ];
+
+      const s = steps[tourStep % steps.length];
+      tourStep += 1;
+
+      await guideStep(s.id, s.phrase);
+      armSilenceTimers(true);
+    });
+
+    // Any interaction counts as activity
+    ["click","touchstart","keydown","scroll"].forEach(evt => {
+      window.addEventListener(evt, () => userActivity(), {passive:true});
+    });
+
+    /* -----------------------------
+       Boot
+    ----------------------------- */
+    function boot(){
+      voiceOutEnabled = !!SITE_CONFIG.voiceOutDefault;
+      micEnabled = !!SITE_CONFIG.micDefault;
+      handsFree = !!SITE_CONFIG.handsFreeDefault;
+
+      syncDots();
+
+      setStatus("warn", "Idle • will start after 8s inactivity");
+      showGuide(true); // visible, but won’t talk until start
+
+      // Start inactivity timer (C behavior)
+      armSilenceTimers(false);
+
+      // Initial hint in chat log
+      addBubble("Agent", "Status: Ready. Type a message, or enable Mic + Hands-free. The guide will start after 8 seconds of inactivity.");
+    }
+    boot();
+  </script>
+</body>
+</html>
